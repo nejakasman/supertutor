@@ -22,7 +22,9 @@ test('obstajajo vse glavne EJS-predloge', () => {
         'registracija.ejs',
         'prosti-termini.ejs',
         'tutor-dostopnost.ejs',
-        'moje-zahteve.ejs'
+        'moje-zahteve.ejs',
+        'dodaj-tutorja.ejs',
+        'tutor-dodan.ejs'
     ];
 
     for (const predloga of predloge) {
@@ -137,4 +139,126 @@ test('povezava do mojih zahtev je vidna na sorodnih straneh', () => {
 
     assert.match(mojiTermini, /href="\/student\/zahteve"/);
     assert.match(seznamTutorjev, /href="\/student\/zahteve"/);
+});
+
+test('obrazec za dodajanje tutorja vsebuje vsa potrebna polja', () => {
+    const html = izrisiPredlogo('dodaj-tutorja.ejs', {
+        napaka: null,
+        podatki: {},
+        predmeti: [
+            { id: 1, naziv: 'Programiranje' },
+            { id: 2, naziv: 'Algoritmi' }
+        ]
+    });
+
+    assert.match(html, /<h1>Dodaj tutorja<\/h1>/);
+    assert.match(html, /action="\/koordinator\/tutorji"/);
+    assert.match(html, /name="ime"/);
+    assert.match(html, /name="priimek"/);
+    assert.match(html, /name="email"/);
+    assert.match(html, /name="predmeti"/);
+    assert.match(html, /value="1"/);
+    assert.match(html, /Programiranje/);
+    assert.match(html, /Algoritmi/);
+});
+
+test('obrazec za dodajanje tutorja ne vsebuje polj za geslo in vlogo', () => {
+    const html = izrisiPredlogo('dodaj-tutorja.ejs', {
+        napaka: null,
+        podatki: {},
+        predmeti: [{ id: 1, naziv: 'Programiranje' }]
+    });
+
+    assert.doesNotMatch(html, /name="geslo"/);
+    assert.doesNotMatch(html, /name="vloga"/);
+});
+
+test('obrazec za dodajanje tutorja ohrani podatke in izbrane predmete', () => {
+    const html = izrisiPredlogo('dodaj-tutorja.ejs', {
+        napaka: null,
+        podatki: {
+            ime: 'Ana',
+            priimek: 'Novak',
+            email: 'ana@student.um.si',
+            predmeti: ['1']
+        },
+        predmeti: [
+            { id: 1, naziv: 'Programiranje' },
+            { id: 2, naziv: 'Algoritmi' }
+        ]
+    });
+
+    assert.match(html, /name="ime" value="Ana"/);
+    assert.match(html, /name="priimek" value="Novak"/);
+    assert.match(html, /name="email" value="ana@student\.um\.si"/);
+    assert.match(html, /value="1" checked/);
+    assert.doesNotMatch(html, /value="2" checked/);
+});
+
+test('obrazec za dodajanje tutorja prikaže napako', () => {
+    const html = izrisiPredlogo('dodaj-tutorja.ejs', {
+        napaka: 'Izbran predmet ni veljaven.',
+        podatki: { ime: 'Ana', priimek: 'Novak', email: 'ana@student.um.si', predmeti: [] },
+        predmeti: [{ id: 1, naziv: 'Programiranje' }]
+    });
+
+    assert.match(html, /Izbran predmet ni veljaven\./);
+    assert.match(html, /name="ime" value="Ana"/);
+});
+
+test('obrazec za dodajanje tutorja onemogoči gumb, če ni predmetov', () => {
+    const html = izrisiPredlogo('dodaj-tutorja.ejs', {
+        napaka: null,
+        podatki: {},
+        predmeti: []
+    });
+
+    assert.match(html, /V sistemu ni predmetov\./);
+    assert.match(html, /<button type="submit" disabled>/);
+});
+
+test('uspešni pogled prikaže podatke tutorja in začasno geslo', () => {
+    const html = izrisiPredlogo('tutor-dodan.ejs', {
+        ime: 'Ana',
+        priimek: 'Novak',
+        email: 'ana@student.um.si',
+        geslo: 'zacasnoGeslo123'
+    });
+
+    assert.match(html, /<h1>Tutor je bil dodan<\/h1>/);
+    assert.match(html, /Ana Novak/);
+    assert.match(html, /ana@student\.um\.si/);
+    assert.match(html, /<code>zacasnoGeslo123<\/code>/);
+    assert.match(html, /prikazano samo enkrat/);
+    assert.match(html, /href="\/koordinator\/pregled"/);
+    assert.match(html, /href="\/koordinator\/tutorji\/nov"/);
+});
+
+test('uspešni pogled ne vsebuje gesla v povezavah ali obrazcih', () => {
+    const geslo = 'zacasnoGeslo123';
+    const html = izrisiPredlogo('tutor-dodan.ejs', {
+        ime: 'Ana',
+        priimek: 'Novak',
+        email: 'ana@student.um.si',
+        geslo
+    });
+
+    const atributi = html.match(/(?:href|action)="[^"]*"/g) || [];
+    for (const atribut of atributi) {
+        assert.ok(!atribut.includes(geslo));
+    }
+    assert.doesNotMatch(html, /<input/);
+    assert.doesNotMatch(html, /<form/);
+});
+
+test('seznam tutorjev se izriše s skromnimi podatki tutorjev', () => {
+    const html = izrisiPredlogo('seznam-tutorjev.ejs', {
+        tutorji: [
+            { id: 3, ime: 'Ana', priimek: 'Novak' }
+        ]
+    });
+
+    assert.match(html, /<h1>Izberi tutorja<\/h1>/);
+    assert.match(html, /href="\/student\/tutor\/3"/);
+    assert.match(html, /Ana Novak/);
 });

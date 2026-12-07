@@ -6,6 +6,7 @@ require('./models/migracija'); // ustvari tabele ob zagonu, če še ne obstajajo
 const authRoutes = require('./routes/auth');
 const terminiRoutes = require('./routes/termini');
 const studentRoutes = require('./routes/student');
+const koordinatorRoutes = require('./routes/koordinator');
 
 const app = express();
 const PORT = 3000;
@@ -65,9 +66,14 @@ app.get('/tutor/pregled', zahtevajPrijavo, (req, res) => {
   `);
 });
 
-app.get('/koordinator/pregled', zahtevajPrijavo, (req, res) => res.send('Dobrodošel, koordinator! <a href="/odjava">Odjava</a>'));
+// Koordinatorjev router je montiran za splošnima pregledoma študenta in tutorja,
+// da njegov middleware ne prestreže teh dveh poti.
+app.use('/', koordinatorRoutes);
 
+module.exports = app;
 
-app.listen(PORT, () => {
-  console.log(`Strežnik teče na http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Strežnik teče na http://localhost:${PORT}`);
+  });
+}

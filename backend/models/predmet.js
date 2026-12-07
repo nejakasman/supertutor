@@ -8,4 +8,36 @@ function najdiPredmetovTutorja(tutorId) {
   `).all(tutorId);
 }
 
-module.exports = { najdiPredmetovTutorja };
+function najdiVse() {
+  return db.prepare(`
+    SELECT id, naziv FROM predmet ORDER BY naziv
+  `).all();
+}
+
+function najdiPoIdji(ids) {
+  if (!Array.isArray(ids) || ids.length === 0) {
+    return [];
+  }
+
+  const mesta = ids.map(() => '?').join(', ');
+  return db.prepare(`
+    SELECT id FROM predmet WHERE id IN (${mesta})
+  `).all(...ids);
+}
+
+function nastaviPredmeteTutorja(tutorId, predmetIds) {
+  const stmt = db.prepare(`
+    INSERT INTO tutor_predmet (tutor_id, predmet_id) VALUES (?, ?)
+  `);
+
+  for (const predmetId of predmetIds) {
+    stmt.run(tutorId, predmetId);
+  }
+}
+
+module.exports = {
+  najdiPredmetovTutorja,
+  najdiVse,
+  najdiPoIdji,
+  nastaviPredmeteTutorja
+};

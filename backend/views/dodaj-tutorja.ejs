@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8">
+  <title>Dodaj tutorja - SuperTutor</title>
+</head>
+<body>
+  <h1>Dodaj tutorja</h1>
+  <p>
+    <a href="/koordinator/pregled">Nazaj na pregled</a> |
+    <a href="/odjava">Odjava</a>
+  </p>
+
+  <% const vneseni = podatki || {}; %>
+  <% const seznamPredmetov = predmeti || []; %>
+  <% const izbraniPredmeti = (vneseni.predmeti || []).map(String); %>
+
+  <% if (napaka) { %>
+    <p style="color: red;"><%= napaka %></p>
+  <% } %>
+
+  <form method="POST" action="/koordinator/tutorji">
+    <label>Ime: <input type="text" name="ime" value="<%= vneseni.ime || '' %>" required></label><br>
+    <label>Priimek: <input type="text" name="priimek" value="<%= vneseni.priimek || '' %>" required></label><br>
+    <label>E-pošta: <input type="email" name="email" value="<%= vneseni.email || '' %>" required></label><br>
+
+    <fieldset>
+      <legend>Predmeti (izberi vsaj enega)</legend>
+      <% if (seznamPredmetov.length === 0) { %>
+        <p>V sistemu ni predmetov. Tutorja ni mogoče dodati.</p>
+      <% } %>
+      <% seznamPredmetov.forEach(p => { %>
+        <label>
+          <input type="checkbox" name="predmeti" value="<%= p.id %>" <%= izbraniPredmeti.includes(String(p.id)) ? 'checked' : '' %>>
+          <%= p.naziv %>
+        </label><br>
+      <% }) %>
+    </fieldset>
+
+    <p><strong>Pozor:</strong> Po uspešnem dodajanju bo začasno geslo prikazano samo enkrat. Takoj si ga zabeleži.</p>
+
+    <button type="submit" <%= seznamPredmetov.length === 0 ? 'disabled' : '' %>>Dodaj tutorja</button>
+  </form>
+</body>
+</html>

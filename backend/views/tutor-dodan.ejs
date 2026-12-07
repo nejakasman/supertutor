@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8">
+  <title>Tutor je bil dodan - SuperTutor</title>
+</head>
+<body>
+  <h1>Tutor je bil dodan</h1>
+
+  <p>
+    <strong><%= ime %> <%= priimek %></strong><br>
+    E-pošta: <%= email %>
+  </p>
+
+  <p>Začasno geslo: <code><%= geslo %></code></p>
+
+  <p style="color: darkred;">
+    <strong>Pomembno:</strong> Geslo je prikazano samo enkrat. Takoj si ga zabeleži, saj ga kasneje ne bo več mogoče prikazati.
+  </p>
+
+  <p>
+    <a href="/koordinator/pregled">Nazaj na pregled</a> |
+    <a href="/koordinator/tutorji/nov">Dodaj še enega tutorja</a> |
+    <a href="/odjava">Odjava</a>
+  </p>
+</body>
+</html>
