@@ -97,6 +97,14 @@
       "environment": {
         "GITHUB_OAUTH_CALLBACK_PORT": "8085"
       }
+    },
+    "supertutor": {
+      "type": "local",
+      "command": [
+        "sh",
+        "./mcp-server/start.sh"
+      ],
+      "enabled": true
     }
   }
 }
