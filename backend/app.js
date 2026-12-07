@@ -1,7 +1,13 @@
 const express = require('express');
 const session = require('express-session');
 const path = require('path');
+
+require('dotenv').config({
+  path: path.resolve(__dirname, '../.env')
+});
+
 require('./models/migracija'); // ustvari tabele ob zagonu, če še ne obstajajo
+const mcpApiRoutes = require('./routes/mcp-api');
 
 const authRoutes = require('./routes/auth');
 const terminiRoutes = require('./routes/termini');
@@ -18,6 +24,7 @@ app.set('views', path.join(__dirname, 'views'));
 // Middleware za branje podatkov iz obrazcev
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+app.use('/api/mcp', mcpApiRoutes);
 
 // Seje
 app.use(session({

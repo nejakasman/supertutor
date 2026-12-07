@@ -1,0 +1,19 @@
+{
+  "name": "supertutor-mcp-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MCP strežnik za aplikacijo SuperTutor",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.0.0"
+  }
+}
